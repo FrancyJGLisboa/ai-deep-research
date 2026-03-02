@@ -1,6 +1,5 @@
 ---
 user-invocable: true
-allowed-tools: Read, Write, Glob, WebSearch, Task, AskUserQuestion
 description: Conduct preliminary research on a topic and generate research outline. For academic research, benchmark research, technology selection, etc.
 ---
 
@@ -16,12 +15,12 @@ Based on topic, use model's existing knowledge to generate:
 - Main research objects/items list in this domain
 - Suggested research field framework
 
-Output {step1_output}, use AskUserQuestion to confirm:
+Output {step1_output}, then ask the user to confirm:
 - Need to add/remove items?
 - Does field framework meet requirements?
 
 ### Step 2: Web Search Supplement
-Use AskUserQuestion to ask for time range (e.g., last 6 months, since 2024, unlimited).
+Ask the user for a time range (e.g., last 6 months, since 2024, unlimited).
 
 **Parameter Retrieval**:
 - `{topic}`: User input research topic
@@ -31,7 +30,9 @@ Use AskUserQuestion to ask for time range (e.g., last 6 months, since 2024, unli
 
 **Hard Constraint**: The following prompt must be strictly reproduced, only replacing variables in {xxx}, do not modify structure or wording.
 
-Launch 1 web-search-agent (background), **Prompt Template**:
+Launch a web search agent with the following prompt. If background/parallel execution is available, use it. Otherwise, run inline.
+
+**Prompt Template**:
 ```python
 prompt = f"""## Task
 Research topic: {topic}
@@ -107,7 +108,7 @@ Return structured results directly (do not write files):
 ```
 
 ### Step 3: Ask User for Existing Fields
-Use AskUserQuestion to ask if user has existing field definition file, if so read and merge.
+Ask the user if they have an existing field definition file. If so, read and merge it.
 
 ### Step 4: Generate Outline (Separate Files)
 Merge {step1_output}, {step2_output} and user's existing fields, generate two files:
@@ -116,8 +117,8 @@ Merge {step1_output}, {step2_output} and user's existing fields, generate two fi
 - topic: Research topic
 - items: Research objects list
 - execution:
-  - batch_size: Number of parallel agents (confirm with AskUserQuestion)
-  - items_per_agent: Items per agent (confirm with AskUserQuestion)
+  - batch_size: Number of parallel agents (confirm with user)
+  - items_per_agent: Items per agent (confirm with user)
   - output_dir: Results output directory (default: ./results)
 
 **fields.yaml** (field definitions):

@@ -1,7 +1,6 @@
 ---
 user-invocable: true
-description: Read research outline, launch independent agent for each item for deep research. Disable task output.
-allowed-tools: Bash, Read, Write, Glob, WebSearch, Task
+description: Read research outline, launch independent agent for each item for deep research.
 ---
 
 # Research Deep - Deep Research
@@ -21,7 +20,7 @@ Find `*/outline.yaml` file in current working directory, read items list, execut
 ### Step 3: Batch Execution
 - Batch by batch_size (need user approval before next batch)
 - Each agent handles items_per_agent items
-- Launch web-search-agent (background parallel, disable task output)
+- For each item: launch a web search agent to research it. Use background/parallel execution if available, otherwise run sequentially.
 
 **Parameter Retrieval**:
 - `{topic}`: topic field from outline.yaml
@@ -52,7 +51,7 @@ Read {fields_path} to get all field definitions
 
 ## Validation
 After completing JSON output, run validation script to ensure complete field coverage:
-python ~/.claude/skills/research/validate_json.py -f {fields_path} -j {output_path}
+python __SKILLS_DIR__/research/validate_json.py -f {fields_path} -j {output_path}
 Task is complete only after validation passes.
 """
 ```
@@ -62,10 +61,10 @@ Task is complete only after validation passes.
 ## Task
 Research name: GitHub Copilot
 category: International Product
-description: Developed by Microsoft/GitHub, first mainstream AI coding assistant, ~40% market share, output structured JSON to /home/weizhena/AIcoding/aicoding-history/results/GitHub_Copilot.json
+description: Developed by Microsoft/GitHub, first mainstream AI coding assistant, ~40% market share, output structured JSON to /path/to/topic/results/GitHub_Copilot.json
 
 ## Field Definitions
-Read /home/weizhena/AIcoding/aicoding-history/fields.yaml to get all field definitions
+Read /path/to/topic/fields.yaml to get all field definitions
 
 ## Output Requirements
 1. Output JSON according to fields defined in fields.yaml
@@ -74,11 +73,11 @@ Read /home/weizhena/AIcoding/aicoding-history/fields.yaml to get all field defin
 4. All field values must be in English
 
 ## Output Path
-/home/weizhena/AIcoding/aicoding-history/results/GitHub_Copilot.json
+/path/to/topic/results/GitHub_Copilot.json
 
 ## Validation
 After completing JSON output, run validation script to ensure complete field coverage:
-python ~/.claude/skills/research/validate_json.py -f /home/weizhena/AIcoding/aicoding-history/fields.yaml -j /home/weizhena/AIcoding/aicoding-history/results/GitHub_Copilot.json
+python __SKILLS_DIR__/research/validate_json.py -f /path/to/topic/fields.yaml -j /path/to/topic/results/GitHub_Copilot.json
 Task is complete only after validation passes.
 ```
 
@@ -94,6 +93,6 @@ After all complete, output:
 - Output directory
 
 ## Agent Config
-- Background execution: Yes
-- Task Output: Disabled (agent has explicit output file when complete)
-- Resume support: Yes
+- Background/parallel execution: Preferred (use if available, sequential otherwise)
+- Each agent writes its results directly to {output_path}
+- Resume support: Yes (skip items that already have JSON output files)

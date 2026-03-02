@@ -1,7 +1,6 @@
 ---
 user-invocable: true
 description: Summarize deep research results into markdown report, cover all fields, skip uncertain values.
-allowed-tools: Read, Write, Glob, Bash, AskUserQuestion
 ---
 
 # Research Report - Summary Report
@@ -23,9 +22,9 @@ Read all JSON results, extract fields suitable for TOC display (numeric, short m
 - valuation
 - release_date
 
-Use AskUserQuestion to ask user:
+Ask the user:
 - Which fields to display in TOC besides item name?
-- Provide dynamic options list (based on actual fields in JSON)
+- Show them the available fields (based on actual fields found in JSON)
 
 ### Step 3: Generate Python Conversion Script
 Generate `generate_report.py` in `{topic}/` directory, script requirements:
