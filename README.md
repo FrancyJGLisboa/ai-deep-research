@@ -2,7 +2,7 @@
 
 > If you find this project helpful, please give it a star! :star:
 
-Production-grade deep research for any AI coding tool. Install once, get Manus/GenSpark-quality research output from whatever tool your team already uses — Claude Code, Copilot, Cursor, or OpenCode.
+Production-grade deep research for any AI coding tool. Install once, get Manus/GenSpark-quality research output from whatever tool your team already uses — Claude Code, Copilot, Cursor, Gemini CLI, Codex CLI, Windsurf, and more.
 
 Works on **Windows**, **macOS**, and **Linux**. Output is a structured folder of validated data + a polished markdown report ready to share.
 
@@ -12,13 +12,17 @@ Works on **Windows**, **macOS**, and **Linux**. Output is a structured folder of
 flowchart LR
     A["<b>1. /research</b><br/>Pick a topic"] --> B["<b>2. /research-deep</b><br/>AI searches the web"]
     B --> C["<b>3. /research-report</b><br/>Get a polished report"]
+    B --> D["<b>4. /research-explain</b><br/>Plain-language briefing"]
+    B --> E["<b>5. /research-visualize</b><br/>Visual diagrams"]
 
     style A fill:#4A90D9,color:#fff,stroke:none,rx:8
     style B fill:#7B61FF,color:#fff,stroke:none,rx:8
     style C fill:#2ECC71,color:#fff,stroke:none,rx:8
+    style D fill:#E67E22,color:#fff,stroke:none,rx:8
+    style E fill:#E74C3C,color:#fff,stroke:none,rx:8
 ```
 
-**That's it.** Three commands. The AI handles everything else — building the outline, searching dozens of sources, structuring the data, validating completeness, and generating the final report.
+**Five commands, three outputs.** The AI handles everything — building the outline, searching dozens of sources, structuring the data, validating completeness, and generating the outputs. Steps 3-5 run independently after deep research, so you can use any combination.
 
 ## Quick Start
 
@@ -28,7 +32,7 @@ cd ai-deep-research
 python install.py
 ```
 
-The installer auto-detects your tools and sets everything up. Then open your AI coding tool and run:
+The installer auto-detects your tools and sets everything up. It also installs to `~/.agents/skills/` (the [universal cross-tool path](https://agentskills.io)) so any SKILL.md-compatible tool picks up the skills automatically. Then open your AI coding tool and run:
 
 ```
 /research AI Agent Landscape 2025
@@ -36,12 +40,21 @@ The installer auto-detects your tools and sets everything up. Then open your AI 
 
 ## Supported Tools
 
-| Tool | Status |
-|------|--------|
-| **Claude Code** | Fully supported (parallel agents) |
-| **OpenCode** | Fully supported (parallel agents) |
-| **GitHub Copilot** (CLI & VS Code) | Supported |
-| **Cursor** | Supported |
+| Tool | Skills | Web Search Agent | Notes |
+|------|--------|-----------------|-------|
+| **Claude Code** | `~/.claude/skills/` | Yes (parallel) | Full support |
+| **OpenCode** | `~/.claude/skills/` | Yes (parallel) | Shares skills with Claude Code |
+| **GitHub Copilot** (CLI & VS Code) | `~/.copilot/skills/` | Yes | Also reads `~/.agents/skills/` |
+| **Cursor** | `~/.cursor/skills/` | Yes | Also reads `~/.agents/skills/` |
+| **Gemini CLI** | `~/.gemini/skills/` | - | Also reads `~/.agents/skills/` |
+| **Codex CLI** (OpenAI) | `~/.agents/skills/` | - | Universal path is its primary path |
+| **Windsurf** | `~/.codeium/windsurf/skills/` | - | |
+| **Roo Code** | `~/.roo/skills/` | - | Also reads `~/.agents/skills/` |
+| **Cline** | `~/.cline/skills/` | - | Also reads `~/.agents/skills/` |
+| **Kilo Code** | `~/.kilocode/skills/` | - | |
+| *Any SKILL.md tool* | `~/.agents/skills/` | - | Universal cross-tool fallback |
+
+The installer always writes to `~/.agents/skills/` in addition to tool-specific paths. This means any tool that follows the [Agent Skills](https://agentskills.io) open standard will discover the skills — even tools released after this installer was written.
 
 ## What You Get
 
@@ -67,8 +80,12 @@ The `report.md` is a publication-ready markdown document with table of contents,
 | Command | What it does |
 |---------|-------------|
 | `/research <topic>` | Generate research outline — items to research + fields to collect |
-| `/research-deep` | AI searches the web for each item, writes validated JSON |
-| `/research-report` | Generate polished markdown report from the JSON data |
+| `/research-deep` | AI searches the web for each item, writes provenance-tracked JSON |
+| `/research-verify` | Verify low-confidence claims against primary sources |
+| `/research-check` | Detect contradictions and inconsistencies across items |
+| `/research-report` | Generate markdown report with confidence indicators and citations |
+| `/research-explain` | Generate a plain-language executive briefing |
+| `/research-visualize` | Generate Excalidraw diagrams from research data |
 | `/research-add-items` | Add more items to an existing outline |
 | `/research-add-fields` | Add more fields to collect |
 
@@ -86,13 +103,20 @@ The AI generates a list of ~15-20 tools to research (Copilot, Cursor, Claude Cod
 ```
 /research-deep
 ```
-The AI launches web search agents — one per item. Each agent searches GitHub, Reddit, Stack Overflow, official docs, arXiv, and more. Results are validated against your field definitions. This can take minutes to hours depending on scope.
+The AI launches web search agents — one per item. Each agent searches GitHub, Reddit, Stack Overflow, official docs, arXiv, and more. Every field is written with a confidence score (1-5), source URLs, verification date, and the search queries that produced it.
 
-### Step 3: Generate report
+### Step 3: Verify and check (optional but recommended)
+```
+/research-verify
+/research-check
+```
+`/research-verify` goes back to primary sources for low-confidence claims — official docs, GitHub repos, published papers. `/research-check` scans across all items for contradictions (e.g., item A says "compatible with X" but X's data disagrees).
+
+### Step 4: Generate report
 ```
 /research-report
 ```
-All JSON data is compiled into a single `report.md` with table of contents, per-item sections, and formatted data. Ready to share with your team.
+All JSON data is compiled into a single `report.md` with confidence indicators, source citations per field, and a research confidence summary. Low-confidence claims are flagged. Ready to share with your team.
 
 ## Use Cases
 
@@ -112,17 +136,41 @@ All JSON data is compiled into a single `report.md` with table of contents, per-
 python install.py --uninstall
 ```
 
+## Provenance & Trust
+
+Every field in the research output carries metadata:
+
+```json
+{
+  "vendor": "Microsoft / GitHub",
+  "_meta": {
+    "vendor": {
+      "confidence": 5,
+      "sources": ["https://github.com/features/copilot"],
+      "verified": "2025-03-06",
+      "queries": ["github copilot developer company"]
+    }
+  }
+}
+```
+
+| Confidence | Meaning | Required evidence |
+|------------|---------|-------------------|
+| 5 | Verified against primary source | Official docs, repo, paper URL |
+| 4 | Consistent across 2+ sources | 2+ independent URLs |
+| 3 | Single reliable source | 1 URL (blog, maintainer comment) |
+| 2 | Unverified / extrapolated | Source URL recommended |
+| 1 | Guessed / inferred | Flagged in report |
+
+The `/research-verify` step upgrades confidence by checking claims against primary sources. The `/research-check` step catches contradictions across items. Reports show confidence badges and cite sources per field.
+
 ## How It Works Across Platforms
 
-The skills are **natural language instructions** that any AI model can follow. The installer handles platform-specific paths and agent configuration:
+The skills are **natural language instructions** in [SKILL.md format](https://agentskills.io) that any AI model can follow. The installer handles platform-specific paths and agent configuration.
 
-| | Claude Code | Copilot | Cursor | OpenCode |
-|---|---|---|---|---|
-| **Parallel agents** | Yes | Sequential | Sequential | Yes |
-| **Skills path** | `~/.claude/skills/` | `~/.copilot/skills/` | `~/.cursor/skills/` | `~/.claude/skills/` |
-| **Agent path** | `~/.claude/agents/` | `~/.copilot/agents/` | `~/.cursor/agents/` | `~/.config/opencode/agents/` |
+On tools with parallel agent support (Claude Code, OpenCode), deep research runs items in concurrent batches. On others, items run one at a time — same quality output, just takes longer.
 
-On tools with parallel agent support, deep research runs items in concurrent batches. On others, items run one at a time — same quality output, just takes longer.
+The web search agent is installed for tools that support dedicated agent files (Claude Code, OpenCode, Copilot, Cursor). For other tools, the skills instruct the AI to perform web searches directly.
 
 ## References
 

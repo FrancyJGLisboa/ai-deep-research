@@ -22,24 +22,26 @@ Read all JSON results, extract fields suitable for TOC display (numeric, short m
 - valuation
 - release_date
 
+Also scan `_meta` objects for average confidence per item.
+
 Ask the user:
 - Which fields to display in TOC besides item name?
 - Show them the available fields (based on actual fields found in JSON)
+- Include confidence indicators in report? (default: yes)
 
 ### Step 3: Generate Python Conversion Script
 Generate `generate_report.py` in `{topic}/` directory, script requirements:
 - Read all JSON from output_dir
 - Read fields.yaml to get field structure
 - Cover all field values from each JSON
-- Skip fields with values containing [uncertain]
-- Skip fields listed in uncertain array
-- Generate markdown report format: Table of contents (with anchor links + user-selected summary fields) + Detailed content (by field category)
+- Skip low-confidence fields (confidence <= 2) unless user opts to include them
+- Generate markdown report format: Table of contents (with anchor links + user-selected summary fields + confidence badge) + Detailed content (by field category) + Source citations
 - Save to `{topic}/report.md`
 
 **TOC Format Requirements**:
 - Must include every item
-- Each item displays: number, name (anchor link), user-selected summary fields
-- Example: `1. [GitHub Copilot](#github-copilot) - Stars: 10k | Score: 85%`
+- Each item displays: number, name (anchor link), user-selected summary fields, confidence indicator
+- Example: `1. [GitHub Copilot](#github-copilot) - Stars: 10k | Score: 85% | Confidence: 4.2/5`
 
 #### Script Technical Requirements (Must Follow)
 
@@ -73,19 +75,51 @@ CATEGORY_MAPPING = {
 
 **4. Extra Fields Collection**
 Collect fields that exist in JSON but not defined in fields.yaml, put in "Other Info" category. Note to filter:
-- Internal fields: `_source_file`, `uncertain`
+- Internal fields: `_source_file`, `_meta`, `_research_date`
 - Nested structure top-level keys: `basic_info`, `technical_features` etc.
-- `uncertain` array: Display each field name on separate line, don't compress into one line
 
-**5. Uncertain Value Skipping**
+**5. Low-Confidence Handling (replaces old [uncertain] logic)**
 Skip conditions:
-- Field value contains `[uncertain]` string
-- Field name is in `uncertain` array
+- Field has confidence <= 2 in `_meta` (unless user opted to show all)
 - Field value is None or empty string
+
+For displayed fields with confidence <= 3, append a marker:
+- confidence 3: ` [~]` (partially verified)
+- confidence 2: ` [?]` (unverified — only shown if user opts in)
+- confidence 1: ` [??]` (unreliable — only shown if user opts in)
+
+**6. Source Citations**
+At the bottom of each item's section, add a "Sources" subsection:
+```markdown
+**Sources**:
+1. [source title or domain](url) — fields: field_a, field_b (confidence: 5)
+2. [source title or domain](url) — fields: field_c (confidence: 4)
+```
+
+Aggregate source URLs from `_meta` across all fields for that item. Group fields by source URL. Only include URLs, skip empty sources.
+
+**7. Confidence Summary**
+At the top of the report, after the TOC, add:
+```markdown
+## Research Confidence Summary
+- Average confidence across all items: X.X/5
+- Fields at confidence 5 (primary source verified): N (XX%)
+- Fields at confidence 4 (multi-source confirmed): N (XX%)
+- Fields at confidence 3 (single source): N (XX%)
+- Fields at confidence 2 or below (needs verification): N (XX%)
+- Research date: YYYY-MM-DD
+```
+
+**8. Legacy JSON Support (backwards compatibility)**
+If a JSON file has no `_meta` object (older format), fall back to the old behavior:
+- Skip fields with values containing `[uncertain]`
+- Skip fields listed in `uncertain` array
+- Display without confidence badges or source citations
+- Show a note: "This item was researched before provenance tracking was enabled"
 
 ### Step 4: Execute Script
 Run `python {topic}/generate_report.py`
 
 ## Output
 - `{topic}/generate_report.py` - Conversion script
-- `{topic}/report.md` - Summary report
+- `{topic}/report.md` - Summary report with confidence indicators and source citations
